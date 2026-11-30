@@ -174,4 +174,3 @@ Registered in `src/content/ink/hashtag-commands.ts`. In Ink prose, write ordinar
 - `# chapter <translationKey>` calls `setChapter()`: increments the chapter counter and records the name. Pass a translation key, not translated text.
 - `# require link` calls `requireLinkClickToContinue()`: put it in the same step as the Markdown link; continue stays blocked until the link is followed.
 - `chapter_counter` and `chapter_name` are Ink variables served by a `VariableGetter` handler backed by `getChapterCounter()` and `getChapterName()`.
-
