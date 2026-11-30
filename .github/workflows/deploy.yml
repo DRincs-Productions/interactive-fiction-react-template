@@ -11,23 +11,27 @@ jobs:
     runs-on: ubuntu-latest
 
     strategy:
+      fail-fast: false
       matrix:
-        node-version: [latest]
+        # Minimum supported version is Node.js 20.19.0
+        node-version: ['20.19.0', '20.x', '22.12.0', '22.x', '24.x', latest]
 
     steps:
       - uses: actions/checkout@v4
       - name: Use Node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node-version }}
+      - name: Remove lockfile (test a clean npm install)
+        run: rm -f bun.lock bun.lockb
       - name: Reinstall shadcn preset
         run: npx shadcn@latest init --preset b5FxYZm1YG --base base --template vite --reinstall --force -y
-      - name: npm install and ci and build
-        run: |
-          npm install
-          npm ci
-          npm run build
+      - name: Install dependencies
+        run: npm install
+      - name: Build
+        run: npm run build
       - name: Archive Build
+        if: matrix.node-version == 'latest'
         uses: actions/upload-artifact@v4
         with:
           name: dist
