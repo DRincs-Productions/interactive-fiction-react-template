@@ -1,6 +1,6 @@
 # Project instructions
 
-This repository is a template for **interactive fiction** built with **Pixi’VN** and **React**. Its main goal is to make the player feel like they are reading a book: narration flows as paragraphs in a scrollable page, with optional illustrations and interactive links. These instructions are intentionally general and can be adapted to a specific game whenever useful.
+This repository is a template for **interactive fiction** built with **Pixi’VN** and **React**. Its main goal is to make the player feel like they are reading a book: narration flows as paragraphs in a scrollable page, with optional illustrations and interactive links. These instructions are intentionally general and can be adapted to a specific game whenever useful
 
 ## Engine
 
@@ -101,4 +101,3 @@ The packages produced by `release.yml` are **not signed**: Android is a debug `.
 - **Desktop (Windows/macOS)**: `roves-action` does not sign them. Sign the files afterwards with your own certificates (Windows code-signing certificate; Apple Developer ID plus notarization for macOS), or accept the OS security warnings.
 
 Never commit keystores, certificates, passwords, or provisioning profiles: use GitHub secrets only. See the `roves-action` inputs in the [Roves documentation](https://roves.pixi-vn.com/docs/action) for the up-to-date list.
-
