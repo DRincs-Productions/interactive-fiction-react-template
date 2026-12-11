@@ -95,6 +95,8 @@ The game is intended to be distributed through **Roves**. See the [Roves documen
 
 To build a distribution locally, or simply to test a packaged build, use the `roves` CLI (`@drincs/roves-cli`) if it is installed (check with `roves --help`): build the web game first with the build script in `package.json`, then package the output with `roves`. Refer to the `roves` skill for the commands and options (desktop, Steam, Android, iOS, icons); to play-test or debug a packaged build, use the `roves-playtest` and `roves-diagnostics` skills.
 
+`vite.config.ts` builds `@drincs/pixi-vn` and `tone` as their own entry chunks (`build.rollupOptions.input`, `preserveEntrySignatures: "strict"`) so mods and DLC can import the game's very copy: keep those libraries in `dependencies` and never move them to `manualChunks`, whose chunks export only minified names. This template has no DLC & Mods settings page of its own.
+
 Releases are built by `.github/workflows/release.yml` (desktop, desktop + Steam, and mobile). To generate a release, create and push a tag matching `v*` (for example `git tag v1.0.0 && git push origin v1.0.0`). The workflow builds the game and attaches the bundles to the GitHub release with that tag.
 
 If an AI agent creates and pushes the tag, once it is pushed it must send the developer, in the chat, the link to the workflow run and to the release (for example `https://github.com/<owner>/<repo>/actions` and `https://github.com/<owner>/<repo>/releases/tag/<tag>`, with the real owner, repository and tag; `gh run list` and `gh release view <tag> --json url` can help find them), so the developer can reach the release without searching for it.
