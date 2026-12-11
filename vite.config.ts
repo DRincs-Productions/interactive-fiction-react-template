@@ -124,7 +124,6 @@ export default defineConfig(({ mode }) => ({
                 index: "index.html",
                 "pixi-vn": "@drincs/pixi-vn",
                 tone: "tone",
-                motion: "motion",
             },
             preserveEntrySignatures: "strict",
         },
