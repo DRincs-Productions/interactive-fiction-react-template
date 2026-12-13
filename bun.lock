@@ -7,7 +7,7 @@
       "dependencies": {
         "@base-ui/react": "^1.9.0",
         "@drincs/pixi-vn": "^1.10.4",
-        "@drincs/pixi-vn-ink": "^1.6.0",
+        "@drincs/pixi-vn-ink": "^1.6.1",
         "@drincs/roves-api": "latest",
         "@pixi/devtools": "^2.0.1",
         "@tailwindcss/vite": "^4.3.3",
@@ -50,7 +50,6 @@
         "vaul": "^1.1.2",
       },
       "devDependencies": {
-        "@animatorkit/editor": "^1.1.0",
         "@assetpack/core": "^1.7.0",
         "@biomejs/biome": "latest",
         "@tailwindcss/typography": "^0.5.20",
@@ -75,8 +74,6 @@
     },
   },
   "packages": {
-    "@animatorkit/editor": ["@animatorkit/editor@1.1.0", "", { "dependencies": { "acorn": "^8.16.0", "acorn-typescript": "^1.4.13" }, "peerDependencies": { "@types/three": ">=0.150.0", "animejs": "^5.0.0", "three": ">=0.150.0", "vite": ">=5.0.0" }, "optionalPeers": ["@types/three", "three", "vite"], "bin": { "animejs-editor": "cli.js" } }, "sha512-1CABF1mtAU3H/utjFQ9A93Wm6aFBOw49cvjNOcfJto7IwkV/Vp9t9lLLMvwkiIrbqMlzhrV/53TbdWxSaf2WPA=="],
-
     "@apideck/better-ajv-errors": ["@apideck/better-ajv-errors@0.3.7", "", { "dependencies": { "jsonpointer": "^5.0.1", "leven": "^3.1.0" }, "peerDependencies": { "ajv": ">=8" } }, "sha512-TajUJwGWbDwkCx/CZi7tRE8PVB7simCvKJfHUsSdvps+aTM/PDPP4gkLmKnc+x3CE//y9i/nj74GqdL/hwk7Iw=="],
 
     "@assetpack/core": ["@assetpack/core@1.7.0", "", { "dependencies": { "@ffmpeg-installer/ffmpeg": "^1.1.0", "@napi-rs/woff-build": "^0.2.1", "@node-rs/crc32": "^1.10.6", "@pixi/msdf-bmfont-xml": "^3.0.0", "@pixi/svg2ttf": "^6.1.0", "@types/cli-progress": "3.11.6", "@types/clone": "^2.1.4", "@types/fluent-ffmpeg": "^2.1.27", "@types/fs-extra": "^11.0.4", "@types/object-hash": "^3.0.6", "chalk": "^5.4.1", "chokidar": "^4.0.3", "cli-progress": "^3.12.0", "clone": "^2.1.2", "commander": "^14.0.0", "find-up": "^7.0.0", "fluent-ffmpeg": "^2.1.3", "fs-extra": "^11.3.0", "glob": "^11.0.3", "gpu-tex-enc": "^1.2.5", "json5": "^2.2.3", "maxrects-packer": "2.7.3", "merge": "^2.1.1", "minimatch": "10.0.3", "object-hash": "3.0.0", "otf2svg": "^1.0.2", "readline": "^1.3.0", "sharp": "~0.34.3", "string-width": "^7.2.0", "strip-ansi": "^7.1.0", "terminal-size": "^4.0.0", "upath": "^2.0.1" }, "bin": { "assetpack": "bin/index.js" } }, "sha512-rLpM6QSxuFdwF4dCrcJydl9HB54+zKsPGq3ANVGH27KhV9JQhxjb4Yee3MLfrl9TdKIKNNFPLt122kXFS+EsyA=="],
@@ -307,7 +304,7 @@
 
     "@drincs/pixi-vn": ["@drincs/pixi-vn@1.10.4", "", { "dependencies": { "tinyglobby": "^0.2.16" }, "peerDependencies": { "@pixi/devtools": ">=2.0.1", "animejs": ">=5.0.0", "motion": ">=12.38.0", "pixi-filters": ">=6.1.0", "pixi.js": ">=8.17.0", "tone": ">=15.1.0", "vite": ">=5.0.0" }, "optionalPeers": ["motion", "vite"] }, "sha512-EsC5qDeuriH5FwPOrz2huB2iVxXwXBXp+PsfffOr2H/NE6vRAtLY5HYRcuBUnVT9QglnwhKZoUxwMnFmA5lMtA=="],
 
-    "@drincs/pixi-vn-ink": ["@drincs/pixi-vn-ink@1.6.0", "", { "dependencies": { "@drincs/pixi-vn-json": "^1.18.0" }, "peerDependencies": { "@drincs/pixi-vn": ">=1.10.4", "vite": "*", "zod": ">=4.4.0" }, "optionalPeers": ["vite"] }, "sha512-9R5uUgaIYi/jmWnunbR4v+tn778bulfK745Xz1FLNwCvp67XblAD0dNBSzf5gIDGpeEl6GW+7D1Jcs0ElwBOtA=="],
+    "@drincs/pixi-vn-ink": ["@drincs/pixi-vn-ink@1.6.1", "", { "dependencies": { "@drincs/pixi-vn-json": "^1.18.0" }, "peerDependencies": { "@drincs/pixi-vn": ">=1.10.4", "vite": "*", "zod": ">=4.4.0" }, "optionalPeers": ["vite"] }, "sha512-zwIotBoPQ34MGTBLfuKSWHYZ1HvJI5NOvecWLMX7CUETvKAXm2B5k7+8BnuBjTPqubU3Z2vnyrcwPOqzB28VCw=="],
 
     "@drincs/pixi-vn-json": ["@drincs/pixi-vn-json@1.18.0", "", { "peerDependencies": { "@drincs/pixi-vn": ">=1.10.4", "zod": ">=4.4.0" } }, "sha512-unT6OLdJOsprjFEJujV8Osw3DQGbUUmRXUs0s4LnKCE1xakTj9mNObDDMw8K191zJbyiM+9QYE3l+WhBU20C1g=="],
 
@@ -942,8 +939,6 @@
     "@xmldom/xmldom": ["@xmldom/xmldom@0.8.15", "", {}, "sha512-/5NV/vDALVFDXgLmfsy9TRCBlKwO2LNBFzpzvb9iIj+jR+eSc6DLYYvVOdivT/jm7MtU6TebYuRmzEOI7w40UA=="],
 
     "acorn": ["acorn@8.19.2", "", { "bin": { "acorn": "bin/acorn" } }, "sha512-UlXz1bm+5jr58+6wbIbp2doUeFW8j+aQzLQjdP5o3jymYJ4GzQcYgqEKrMXG+4GSaQ3UB6pF6TmtxQwLmLq6gA=="],
-
-    "acorn-typescript": ["acorn-typescript@1.4.13", "", { "peerDependencies": { "acorn": ">=8.9.0" } }, "sha512-xsc9Xv0xlVfwp2o7sQ+GCQ1PgbkdcpWdTzrwXxO3xDMTAywVS3oXVOcOHuRjAPkS4P9b+yc/qNF15460v+jp4Q=="],
 
     "ajv": ["ajv@8.20.0", "", { "dependencies": { "fast-deep-equal": "^3.1.3", "fast-uri": "^3.0.1", "json-schema-traverse": "^1.0.0", "require-from-string": "^2.0.2" } }, "sha512-Thbli+OlOj+iMPYFBVBfJ3OmCAnaSyNn4M1vz9T6Gka5Jt9ba/HIR56joy65tY6kx/FCF5VXNB819Y7/GUrBGA=="],
 
