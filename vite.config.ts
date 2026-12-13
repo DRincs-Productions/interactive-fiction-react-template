@@ -23,16 +23,25 @@ const CACHED_EXTERNAL_HOSTNAMES: string[] = ["raw.githubusercontent.com"];
 
 const host = process.env.TAURI_DEV_HOST;
 
+const typeChecker = checker({
+    typescript: { tsconfigPath: "tsconfig.app.json" },
+});
+// Ink generates label IDs in buildStart before TypeScript can check their use.
+if (typeof typeChecker.buildStart === "function") {
+    typeChecker.buildStart = {
+        order: "post",
+        sequential: true,
+        handler: typeChecker.buildStart,
+    };
+}
+
 // https://vite.dev/config/
-export default defineConfig(({ mode }) => ({
+export default defineConfig(async ({ command, isPreview, mode }) => ({
     plugins: [
         assetpackPlugin(),
-        checker({
-            typescript: {
-                tsconfigPath: "tsconfig.app.json",
-            },
-        }),
+        typeChecker,
         mode !== "production" && devtools(),
+        command === "serve" && !isPreview && (await import("@animatorkit/editor/vite")).default(),
         tanstackRouter({ target: "react", autoCodeSplitting: true }),
         react(),
         tailwindcss(),
@@ -52,6 +61,7 @@ export default defineConfig(({ mode }) => ({
             },
         }),
         vitePluginInk({
+            animatorKit: true,
             inkGlob: "./ink/**/*.ink",
             inkJsonOutputPattern: "./public/ink-json/[path][name].gen.json",
             inkJsonManifestPath: "./src/assets/ink-manifest.gen.json",
@@ -105,6 +115,9 @@ export default defineConfig(({ mode }) => ({
             },
         }),
     ],
+    optimizeDeps: {
+        include: ["animejs"],
+    },
     resolve: {
         tsconfigPaths: true,
         preserveSymlinks: true,
