@@ -75,8 +75,7 @@ export function useQueryNarrationParagraphs() {
                             typeof character === "string"
                                 ? t(character)
                                 : character?.name
-                                  ? character.name +
-                                    (character.surname ? ` ${character.surname}` : "")
+                                  ? character.name
                                   : undefined;
 
                         return characterName
