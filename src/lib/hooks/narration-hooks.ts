@@ -208,8 +208,13 @@ export function useNarrationPointerHandlers() {
     const handlePointerDown = useCallback(
         (e: React.PointerEvent) => {
             if (e.button !== 0) return;
-            // Let the scroll area's own scrollbar manage its drag behaviour.
-            if ((e.target as HTMLElement).closest('[data-slot="scroll-area-scrollbar"]')) return;
+            // Controls inside the book handle their own click or drag.
+            if (
+                e.target instanceof Element &&
+                e.target.closest('button, a[href], [data-slot="scroll-area-scrollbar"]')
+            ) {
+                return;
+            }
 
             longPressTriggered.current = false;
             pointerDownPos.current = { x: e.clientX, y: e.clientY };
@@ -270,7 +275,9 @@ export function useNarrationPointerHandlers() {
                 TextDisplaySettings.complete();
                 return;
             }
-            goNext();
+            if (!isContinueLockedByLink() && (PendingLabelAction.has() || narration.canContinue)) {
+                goNext();
+            }
         },
         [clearLongPressTimer, goNext, skipEnabled, typewriterInProgress],
     );
