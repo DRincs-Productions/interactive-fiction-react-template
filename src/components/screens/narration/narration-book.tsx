@@ -36,16 +36,20 @@ export function NarrationBook() {
         [paragraphs],
     );
     const bookRef = useRef<HTMLDivElement>(null);
+    const hasParagraphs = nonEmptyParagraphs.length > 0;
     const [viewportEl, setViewportEl] = useState<HTMLElement | null>(null);
     const { handlePointerDown, handlePointerCancel, handlePointerUp } =
         useNarrationPointerHandlers();
 
     useLayoutEffect(() => {
         setViewportEl(
-            bookRef.current?.querySelector<HTMLElement>('[data-slot="scroll-area-viewport"]') ??
-                null,
+            hasParagraphs
+                ? (bookRef.current?.querySelector<HTMLElement>(
+                      '[data-slot="scroll-area-viewport"]',
+                  ) ?? null)
+                : null,
         );
-    }, []);
+    }, [hasParagraphs]);
 
     const pastParagraphs = nonEmptyParagraphs.slice(0, -1);
     const lastParagraph = nonEmptyParagraphs[nonEmptyParagraphs.length - 1];
@@ -58,7 +62,7 @@ export function NarrationBook() {
         getItemKey: (index) => pastParagraphs[index]?.key ?? index,
     });
 
-    if (nonEmptyParagraphs.length === 0) {
+    if (!hasParagraphs) {
         return null;
     }
 
