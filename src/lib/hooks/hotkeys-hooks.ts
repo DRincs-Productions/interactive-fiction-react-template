@@ -14,7 +14,6 @@ import { SearchParams } from "@/lib/stores/search-param-store";
 import { SkipSettings } from "@/lib/stores/skip-settings-store";
 import { TextDisplaySettings } from "@/lib/stores/text-display-settings-store";
 import { quickSave as performQuickSave, save } from "@/lib/utils/save-utility";
-import { narration } from "@drincs/pixi-vn";
 import { useHotkeys } from "@tanstack/react-hotkeys";
 import { useQueryClient } from "@tanstack/react-query";
 import { useLocation } from "@tanstack/react-router";
@@ -312,7 +311,7 @@ export function useNarrationHotkeys(): null {
     const onSkipKeyDown = useCallback(() => SkipSettings.setEnabled(true), []);
     const onSkipKeyUp = useCallback(() => {
         SkipSettings.setEnabled(false);
-        if (typewriterInProgress && !narration.dialogGlue) {
+        if (typewriterInProgress) {
             TextDisplaySettings.complete();
             return;
         }

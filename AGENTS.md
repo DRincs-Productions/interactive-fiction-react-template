@@ -95,6 +95,8 @@ The game is intended to be distributed through **Roves**. See the [Roves documen
 
 To build a distribution locally, or simply to test a packaged build, use the `roves` CLI (`@drincs/roves-cli`) if it is installed (check with `roves --help`): build the web game first with the build script in `package.json`, then package the output with `roves`. Refer to the `roves` skill for the commands and options (desktop, Steam, Android, iOS, icons); to play-test or debug a packaged build, use the `roves-playtest` and `roves-diagnostics` skills.
 
+The desktop build has a custom startup screen in `splash/splash.ts` (with the Pixi'VN `splash/icon.webp` and `splash/logo.png`; the game icon in `public/` is a different file): after the Roves loading screen it shows the icon and the logo with an animation, pulses while the game is still getting ready, and leaves with an animation. It is written with `defineSplash` from `@drincs/roves-api/splash`, outside the Vite build, and packaged by the `splash` input of `.github/workflows/release.yml` (locally: `roves bundle ... --splash splash/splash.ts`). Refer to the `roves-splash` skill before changing it; remove the `splash` inputs to go back to the plain Roves screen.
+
 `vite.config.ts` builds `@drincs/pixi-vn` and `tone` as their own entry chunks (`build.rollupOptions.input`, `preserveEntrySignatures: "strict"`) so mods and DLC can import the game's very copy: keep those libraries in `dependencies` and never move them to `manualChunks`, whose chunks export only minified names. This template has no DLC & Mods settings page of its own.
 
 Releases are built by `.github/workflows/release.yml` (desktop, desktop + Steam, and mobile). To generate a release, create and push a tag matching `v*` (for example `git tag v1.0.0 && git push origin v1.0.0`). The workflow builds the game and attaches the bundles to the GitHub release with that tag.
@@ -117,4 +119,7 @@ Registered in `src/content/ink/hashtag-commands.ts`. In Ink prose, write ordinar
 
 - `# chapter <translationKey>` calls `setChapter()`: increments the chapter counter and records the name. Pass a translation key, not translated text.
 - `# require link` calls `requireLinkClickToContinue()`: put it in the same step as the Markdown link; continue stays blocked until the link is followed.
+- `# rename <characterId> from input` uses the full submitted text as the character's name. Put it before any line that reads the new name.
+- Put `# page <label>` before its Ink divert when the transition should wait for the next advance and open a fresh book page. Use `# page <label> from choice` inside a choice that opens a new page. Put `# page end` before `-> END` to leave the last paragraph visible until the reader advances. Keep the corresponding native diverts and ending for use in Inky.
 - `chapter_counter` and `chapter_name` are Ink variables served by a `VariableGetter` handler backed by `getChapterCounter()` and `getChapterName()`.
+- Use `# page <label> after line` immediately before the last line to schedule the page turn in the same step as that line, for example when it has a one-shot sound cue.
