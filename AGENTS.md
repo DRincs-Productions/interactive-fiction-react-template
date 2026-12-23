@@ -119,4 +119,7 @@ Registered in `src/content/ink/hashtag-commands.ts`. In Ink prose, write ordinar
 
 - `# chapter <translationKey>` calls `setChapter()`: increments the chapter counter and records the name. Pass a translation key, not translated text.
 - `# require link` calls `requireLinkClickToContinue()`: put it in the same step as the Markdown link; continue stays blocked until the link is followed.
+- `# rename <characterId> from input` uses the full submitted text as the character's name. Put it before any line that reads the new name.
+- Put `# page <label>` before its Ink divert when the transition should wait for the next advance and open a fresh book page. Use `# page <label> from choice` inside a choice that opens a new page. Put `# page end` before `-> END` to leave the last paragraph visible until the reader advances. Keep the corresponding native diverts and ending for use in Inky.
 - `chapter_counter` and `chapter_name` are Ink variables served by a `VariableGetter` handler backed by `getChapterCounter()` and `getChapterName()`.
+- Use `# page <label> after line` immediately before the last line to schedule the page turn in the same step as that line, for example when it has a one-shot sound cue.
