@@ -31,8 +31,8 @@ export function NarrationInput() {
     const { t } = useTranslation(["ui"]);
 
     useEffect(() => {
-        setTempValue(currentValue);
-    }, [currentValue]);
+        if (isRequired) setTempValue(currentValue);
+    }, [currentValue, isRequired]);
 
     const canConfirm = tempValue !== undefined && tempValue !== "";
 

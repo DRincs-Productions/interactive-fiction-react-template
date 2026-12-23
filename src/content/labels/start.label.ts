@@ -113,10 +113,7 @@ newLabel("notice_board", [
 newLabel("start_hall_task", [
     () => {
         narration.dialogGlue = true;
-        narration.dialogue = {
-            character: steward,
-            text: `"There's a task needs doing tonight. Simple enough - if you've got the nerve for it."`,
-        };
+        narration.dialogue = `${steward.name} said: "There's a task needs doing tonight. Simple enough - if you've got the nerve for it."`;
         narration.choices = [
             newChoiceOption("Ask what the task is", "second_part", {}, { type: "jump" }),
             newChoiceOption(
