@@ -22,6 +22,8 @@ import { useSelector } from "@tanstack/react-store";
 import type React from "react";
 import { useCallback, useEffect, useMemo, useRef } from "react";
 
+let advancingNarration = false;
+
 /**
  * Functions meant to be triggered from UI (buttons, hotkeys, pointer handlers, etc.).
  * They must not be called from within a label's step: they manage UI-only concerns
@@ -38,78 +40,58 @@ export function useNarrationFunctions() {
     );
 
     const goNext = useCallback(async () => {
-        if (hasOpenMenu) return;
+        if (hasOpenMenu || advancingNarration) return;
+        advancingNarration = true;
         TextDisplaySettings.resetForNext();
         GameStatus.setLoading(true);
         try {
-            const pendingLabelAction = PendingLabelAction.consume();
-            // isContinueLockedByLink is template-only (not a pixi-vn concept): a label step
-            // called requireLinkClickToContinue and the player hasn't followed the required
-            // MarkdownLink yet, so "continue" stays blocked even though narration.canContinue
-            // is true.
-            if (!pendingLabelAction && (!narration.canContinue || isContinueLockedByLink())) {
-                GameStatus.setLoading(false);
-                return;
-            }
-            if (pendingLabelAction) {
-                await pendingLabelAction();
-            }
-            // Keep advancing within the current label - a paragraph at a time -
-            // until either the player must act (choice/input) or a new label is about to
-            // start/close (deferred by PendingLabelAction, resumed on the next goNext).
-            let revealedFirstStep = false;
-            while (
-                !PendingLabelAction.has() &&
-                narration.canContinue &&
-                !isContinueLockedByLink()
-            ) {
-                if (revealedFirstStep) {
-                    // Let the paragraph just revealed actually finish typing before asking
-                    // for another one - otherwise, for label steps that don't each require
-                    // player input (sound cues, narration-only lines), this loop races
-                    // straight through all of them and only the very last one ever gets
-                    // rendered as the (typewriter-animated) "last paragraph"; every one
-                    // before it gets demoted to an instantly-rendered "past" paragraph
-                    // mid-animation - which is why an embedded image or link nowhere near
-                    // the end of a burst would appear to skip its typewriter turn entirely.
-                    await TextDisplaySettings.waitUntilIdle();
+            let revealedText = false;
+            let waitForText = false;
+            while (!isContinueLockedByLink()) {
+                // Ink choices can open an intermediate label containing only a divert.
+                // Run silent transitions in the same action, but pause at a label
+                // boundary once there is new text for the player to read.
+                const action = revealedText ? undefined : PendingLabelAction.consume();
+                if (!action && (PendingLabelAction.has() || !narration.canContinue)) break;
+
+                if (waitForText) await TextDisplaySettings.waitUntilIdle();
+
+                const previousStep = stepHistory.lastKey;
+                if (action) {
+                    await action();
+                } else {
+                    await narration.continue(gameProps);
                 }
-                await narration.continue(gameProps);
-                // Reveal each step as soon as it's ready so the typewriter starts right
-                // away, instead of waiting for the whole batch of steps below (label
-                // transitions, sound cues, etc.) to finish processing first. This MUST be
-                // awaited: waitUntilIdle() falls back to a fixed timeout if the typewriter
-                // hasn't signalled `start()` yet, and it can't have if React hasn't even
-                // re-rendered this step's paragraph into existence - an unawaited call here
-                // raced ahead into that fallback (worse on a cold/first render, which is
-                // slower to commit), skipping the just-revealed paragraph's animation
-                // entirely, image/link included.
-                revealedFirstStep = true;
-                await gameProps.invalidateInterfaceData();
+                const currentStep = stepHistory.lastKey;
+                waitForText =
+                    currentStep !== null &&
+                    currentStep !== previousStep &&
+                    Boolean(stepHistory.get(currentStep)?.dialogue?.text);
+                if (waitForText) {
+                    revealedText = true;
+                    await gameProps.invalidateInterfaceData();
+                }
             }
-            // Covers the case where the loop body never ran at all (e.g. pendingLabelAction
-            // changed state - opened a choice menu - without any narration.continue call).
             await gameProps.invalidateInterfaceData();
-            GameStatus.setLoading(false);
         } catch (e) {
-            GameStatus.setLoading(false);
             console.error(e);
+        } finally {
+            advancingNarration = false;
+            GameStatus.setLoading(false);
         }
     }, [gameProps, hasOpenMenu]);
 
     const goBack = useCallback(async () => {
-        if (hasOpenMenu) return;
+        if (hasOpenMenu || advancingNarration) return;
         GameStatus.setLoading(true);
-        return stepHistory
-            .back(gameProps)
-            .then(() => {
-                GameStatus.setLoading(false);
-                gameProps.invalidateInterfaceData();
-            })
-            .catch((e) => {
-                GameStatus.setLoading(false);
-                console.error(e);
-            });
+        try {
+            await stepHistory.back(gameProps);
+            await gameProps.invalidateInterfaceData();
+        } catch (e) {
+            console.error(e);
+        } finally {
+            GameStatus.setLoading(false);
+        }
     }, [gameProps, hasOpenMenu]);
 
     const selectChoice = useCallback(
@@ -135,7 +117,11 @@ export function useNarrationFunctions() {
         async <T extends {}>(label: LabelAbstract<any, T> | LabelIdType, props?: T) => {
             GameStatus.setLoading(true);
             return Game.start(label, { ...gameProps, ...props } as StepLabelPropsType<T>)
-                .then(() => goNext())
+                .then(async () => {
+                    await gameProps.invalidateInterfaceData();
+                    if (narration.dialogue?.text) await TextDisplaySettings.waitUntilIdle();
+                    await goNext();
+                })
                 .catch((e) => {
                     GameStatus.setLoading(false);
                     console.error(e);
@@ -222,8 +208,13 @@ export function useNarrationPointerHandlers() {
     const handlePointerDown = useCallback(
         (e: React.PointerEvent) => {
             if (e.button !== 0) return;
-            // Let the scroll area's own scrollbar manage its drag behaviour.
-            if ((e.target as HTMLElement).closest('[data-slot="scroll-area-scrollbar"]')) return;
+            // Controls inside the book handle their own click or drag.
+            if (
+                e.target instanceof Element &&
+                e.target.closest('button, a[href], [data-slot="scroll-area-scrollbar"]')
+            ) {
+                return;
+            }
 
             longPressTriggered.current = false;
             pointerDownPos.current = { x: e.clientX, y: e.clientY };
@@ -280,11 +271,13 @@ export function useNarrationPointerHandlers() {
             if (skipEnabled) {
                 SkipSettings.setEnabled(false);
             }
-            if (typewriterInProgress && !narration.dialogGlue) {
+            if (typewriterInProgress) {
                 TextDisplaySettings.complete();
                 return;
             }
-            goNext();
+            if (!isContinueLockedByLink() && (PendingLabelAction.has() || narration.canContinue)) {
+                goNext();
+            }
         },
         [clearLongPressTimer, goNext, skipEnabled, typewriterInProgress],
     );

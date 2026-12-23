@@ -1,7 +1,9 @@
 import { steam } from "@/lib/steam";
+import { PendingLabelAction } from "@/lib/stores/pending-label-action-store";
 import { getChapterCounter, getChapterName, setChapter } from "@/lib/utils/chapter-utility";
 import { requireLinkClickToContinue } from "@/lib/utils/continue-lock-utility";
 import { assetAliasIds, bundleIds, characterIdsEnum } from "@/pixi-vn.keys.gen";
+import { type LabelIdType, RegisteredLabels, narration } from "@drincs/pixi-vn";
 import { addBaseHashtagCommands, HashtagCommands, VariableGetter } from "@drincs/pixi-vn-ink";
 import { RegisteredCharacters } from "@drincs/pixi-vn/characters";
 import zod from "zod";
@@ -11,6 +13,45 @@ addBaseHashtagCommands({
     assetAliasIds,
     sections: { canvas: false },
 });
+
+const pageCommand = {
+    name: "page",
+    description: "Opens a new book page or waits for the reader before the story ends.",
+    validation: zod.union([
+        zod.tuple([zod.literal("page"), zod.string()]),
+        zod.tuple([zod.literal("page"), zod.string(), zod.literal("from"), zod.literal("choice")]),
+        zod.tuple([zod.literal("page"), zod.string(), zod.literal("after"), zod.literal("line")]),
+    ]),
+};
+
+type InkMapperOperation = ReturnType<Parameters<typeof HashtagCommands.addMapper>[0]>;
+
+HashtagCommands.addMapper((script, step) => {
+    step.goNextStep = script[2] === "after";
+    // Ink uses this internal operation for tags that run at play time.
+    return {
+        type: "operationtoconvert",
+        values: [script.join(" ")],
+    } as unknown as InkMapperOperation;
+}, pageCommand);
+
+HashtagCommands.add(async (script, props) => {
+    if (script[1] === "end" && script.length === 2) {
+        const labelId = narration.labels.current?.id;
+        if (!labelId) return false;
+        PendingLabelAction.setClose(labelId as LabelIdType, () => narration.continue(props));
+        return true;
+    }
+
+    const label = RegisteredLabels.get(script[1] as LabelIdType);
+    if (!label) return false;
+
+    // Ink calls a generated label for each choice. Leave that label before
+    // replacing the story label, so the choice starts a new page.
+    if (script[2] === "from") narration.labels.closeCurrent();
+    await narration.jump(label, props);
+    return true;
+}, pageCommand);
 
 HashtagCommands.add(
     async (script, { navigate }) => {
@@ -31,8 +72,9 @@ HashtagCommands.add(
 HashtagCommands.add(
     async (script) => {
         const character = RegisteredCharacters.get(script[1]);
-        if (character) {
-            character.name = script[2];
+        const name = script.length === 4 ? narration.input.value : script[2];
+        if (character && typeof name === "string" && name) {
+            character.name = name;
         }
         return true;
     },
@@ -42,8 +84,17 @@ HashtagCommands.add(
 
 \`\`\`ink
 # rename <characterId> <newName>
+# rename <characterId> from input
 \`\`\``,
-        validation: zod.tuple([zod.literal("rename"), zod.enum(characterIdsEnum), zod.string()]),
+        validation: zod.union([
+            zod.tuple([zod.literal("rename"), zod.enum(characterIdsEnum), zod.string()]),
+            zod.tuple([
+                zod.literal("rename"),
+                zod.enum(characterIdsEnum),
+                zod.literal("from"),
+                zod.literal("input"),
+            ]),
+        ]),
     },
 );
 
